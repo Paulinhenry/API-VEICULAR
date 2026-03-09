@@ -1,11 +1,12 @@
+
 const { Pool } = require("pg");
 
+// Agora o Pool usa a string de conexão segura vinda do .env
 const pool = new Pool({
-  user: "postgres",
-  host: "localhost",
-  database: "api_veicular", // coloque o nome do seu banco aqui
-  password: "ploploplo12",
-  port: 5432,
+  connectionString: process.env.DATABASE_URL,
+  // Nota: Se for hospedar em serviços como Render ou Heroku no futuro,
+  // pode ser necessário descomentar a linha abaixo:
+  // ssl: { rejectUnauthorized: false }
 });
 
 module.exports = pool;

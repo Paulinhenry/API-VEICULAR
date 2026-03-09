@@ -7,19 +7,24 @@ async function validarApiKey(req, res, next) {
     return res.status(401).json({ erro: "API Key não fornecida" });
   }
 
-  const result = await pool.query(
-    "SELECT * FROM api_keys WHERE api_key=$1 AND ativo=true",
-    [apiKey]
-  );
+  try {
+    const result = await pool.query(
+      "SELECT * FROM api_keys WHERE api_key=$1 AND ativo=true",
+      [apiKey]
+    );
 
-  if (result.rows.length === 0) {
-    return res.status(401).json({ erro: "API Key inválida" });
+    if (result.rows.length === 0) {
+      return res.status(401).json({ erro: "API Key inválida" });
+    }
+
+    
+    req.usuario = { id: result.rows[0].usuario_id };
+
+    next();
+  } catch (error) {
+    
+    return res.status(500).json({ erro: "Erro interno ao validar API Key" });
   }
-
-  // guardar usuario para uso futuro
-  req.usuarioId = result.rows[0].usuario_id;
-
-  next();
 }
 
 module.exports = validarApiKey;
